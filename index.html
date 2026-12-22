@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17131d">
+<title>My Companion</title>
+<style>
+:root{color-scheme:dark;--bg:#100e14;--panel:#1c1822;--panel2:#26202e;--ink:#f7f1fa;--muted:#b8aebe;--accent:#d6a6c8;--accent2:#9e83c5;--line:#393141}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#443047 0,#17131d 48%,#100e14 100%);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 14px}
+.brand{font-weight:750;letter-spacing:.2px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:12px}
+.stage{position:relative;border:1px solid #55445b;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#49384b,#1d1a27 60%,#17131d);min-height:330px;display:grid;place-items:center;box-shadow:0 18px 55px #0005}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#e7b7d222,transparent 52%),linear-gradient(0deg,#100e14aa,transparent 55%)}
+.avatar{position:relative;width:220px;height:280px;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 12px 22px #0008)}
+.hair{position:absolute;top:15px;width:180px;height:210px;background:linear-gradient(110deg,#201722,#59404a 48%,#211820);border-radius:48% 48% 42% 42%;box-shadow:inset 10px 0 20px #ffffff0c}
+.face{position:absolute;top:42px;width:132px;height:166px;border-radius:48% 48% 45% 45%;background:linear-gradient(110deg,#d6a28e,#f0c3a8 48%,#bd8778);z-index:2;box-shadow:inset -9px -4px 15px #875b5933}
+.fringe{position:absolute;z-index:3;top:31px;width:139px;height:66px;background:linear-gradient(110deg,#241923,#5c424b);border-radius:55% 55% 30% 20%;clip-path:polygon(0 0,100% 0,94% 56%,78% 39%,65% 70%,49% 42%,31% 74%,18% 48%,4% 70%)}
+.eyes{position:absolute;z-index:4;top:105px;display:flex;gap:38px}.eyes i{display:block;width:9px;height:5px;background:#39252a;border-radius:50%}
+.nose{position:absolute;z-index:4;top:120px;width:10px;height:17px;border-right:1px solid #a66f68;border-radius:50%}
+.mouth{position:absolute;z-index:4;top:151px;width:19px;height:6px;border-bottom:2px solid #9b555d;border-radius:50%}
+.neck{position:absolute;z-index:1;top:190px;width:48px;height:45px;background:#c99480}
+.shoulders{position:absolute;z-index:1;top:222px;width:190px;height:90px;background:linear-gradient(120deg,#332b42,#71556d);border-radius:60% 60% 0 0}
+.avatar.talking .mouth{animation:talk .22s infinite alternate}
+.avatar.talking .eyes{animation:blink 4s infinite}
+@keyframes talk{to{height:13px;width:23px}}@keyframes blink{0%,45%,48%,100%{transform:scaleY(1)}46%,47%{transform:scaleY(.12)}}
+.stage-note{position:absolute;bottom:14px;left:14px;right:14px;text-align:center;color:#f3e8f2;font-size:12px;text-shadow:0 1px 5px #000}
+.status{display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#c69b70}.dot.ok{background:#7fc79d}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:10px 13px;border-radius:13px;font:inherit}.btn.primary{background:linear-gradient(120deg,#a777a5,#8068a6);border:0;font-weight:700}.btn:disabled{opacity:.45}
+.card{background:#1a1720d9;border:1px solid var(--line);border-radius:18px;padding:13px;margin-top:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.small{font-size:12px;color:var(--muted);line-height:1.45}
+#log{height:190px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:4px 1px}
+.msg{max-width:88%;padding:10px 12px;border-radius:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#57405f}.bot{align-self:flex-start;background:#292431;border:1px solid #403746}
+form{display:flex;gap:8px;margin-top:10px}input{min-width:0;flex:1;background:#110f16;border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--ink);font:inherit}input:focus{outline:2px solid #a777a5}
+details{margin-top:10px}summary{cursor:pointer;color:#e2cde0;font-weight:650;padding:5px 0}
+textarea,select{width:100%;background:#110f16;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;font:inherit}textarea{min-height:100px}
+footer{padding:12px 2px 4px;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:420px){.stage{min-height:300px}.avatar{transform:scale(.9)}#log{height:170px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">♡ My Companion</div><div class="sub">Private, local-first roleplay prototype</div></div><div class="pill status"><span id="dot" class="dot"></span><span id="state">AI not loaded</span></div></header>
+<section class="stage">
+ <div class="avatar" id="avatar" aria-label="Stylised avatar illustration">
+  <div class="hair"></div><div class="neck"></div><div class="shoulders"></div><div class="face"></div><div class="fringe"></div><div class="eyes"><i></i><i></i></div><div class="nose"></div><div class="mouth"></div>
+ </div>
+ <div class="stage-note" id="stageNote">Avatar placeholder · connect a photoreal talking-head model in a later version</div>
+</section>
+<div class="controls">
+ <button class="btn primary" id="load">Load offline AI</button>
+ <button class="btn" id="voice">Voice: on</button>
+ <button class="btn" id="clear">Clear chat</button>
+</div>
+<section class="card">
+ <div class="row"><strong>Conversation</strong><span class="small" id="memoryCount">Memory saved on this device</span></div>
+ <div id="log" aria-live="polite"></div>
+ <form id="form"><input id="message" autocomplete="off" placeholder="Type a message…" maxlength="1200"><button class="btn primary" id="send">Send</button></form>
+</section>
+<details class="card">
+ <summary>Character & memory settings</summary>
+ <label class="small" for="name">Her name</label><input id="name" value="Mira" maxlength="30">
+ <label class="small" for="persona" style="display:block;margin-top:10px">Roleplay personality / scenario instructions</label>
+ <textarea id="persona">You are Mira, a warm, expressive fictional adult companion. You enjoy natural conversation and collaborative roleplay. Stay in character when appropriate, be emotionally attentive, ask thoughtful follow-up questions, and never claim to be a real human. Keep replies concise and natural.</textarea>
+ <div class="row" style="margin-top:10px"><button class="btn" id="saveSettings" type="button">Save settings</button><button class="btn" id="forget" type="button">Erase saved memory</button></div>
+ <p class="small">Chat history and settings are stored in this browser's local storage. They remain on this device unless browser data is cleared. Do not use this prototype for sensitive information.</p>
+</details>
+<details class="card">
+ <summary>Offline AI status & troubleshooting</summary>
+ <p class="small" id="diagnostics">WebGPU support has not been checked yet.</p>
+ <p class="small">The first AI setup downloads model files (hundreds of MB or more) and requires internet. Later sessions may work offline if the browser keeps the cached model. Browser speech uses voices installed on your phone and may vary by device.</p>
+</details>
+<footer>Prototype v0.1 · Local chat memory · Browser speech · WebLLM local inference. The avatar is a temporary illustration, not a photorealistic video model.</footer>
+</div>
+<script type="module">
+import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm";
+const MODEL = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+const $ = id => document.getElementById(id);
+const KEY = "my-companion-v01";
+let engine=null, voiceOn=true, busy=false;
+let data = JSON.parse(localStorage.getItem(KEY) || "null") || {messages:[],name:"Mira",persona:$("persona").value};
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));$("memoryCount").textContent=`${data.messages.length} saved messages`;}
+function setState(s,ok=false){$("state").textContent=s;$("dot").className="dot"+(ok?" ok":"");}
+function bubble(role,text){const d=document.createElement("div");d.className="msg "+(role==="user"?"user":"bot");d.textContent=text;$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;}
+function render(){ $("log").innerHTML=""; for(const m of data.messages.slice(-40))bubble(m.role,m.content); $("name").value=data.name; $("persona").value=data.persona; persist();}
+function speak(text){if(!voiceOn||!("speechSynthesis" in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1.02;const vs=speechSynthesis.getVoices();const female=vs.find(v=>/female|woman|samantha|ava|aria|jenny/i.test(v.name));if(female)u.voice=female;u.onstart=()=> $("avatar").classList.add("talking");u.onend=()=> $("avatar").classList.remove("talking");speechSynthesis.speak(u);}
+async function loadAI(){if(engine)return; $("load").disabled=true;setState("Loading model…");$("diagnostics").textContent="Checking WebGPU and loading "+MODEL+"…";try{if(!navigator.gpu)throw new Error("WebGPU is unavailable in this browser/device. Try the latest Chrome and check Android WebGPU support.");engine=await CreateMLCEngine(MODEL,{initProgressCallback:p=>{setState(p.text||"Downloading model…");$("diagnostics").textContent=p.text||"Downloading model";}});setState("Offline AI ready",true);$("diagnostics").textContent="Model loaded. Messages are processed locally in this browser."; $("load").textContent="AI ready";}catch(e){$("diagnostics").textContent=e.message;setState("AI unavailable");alert("Could not load local AI: "+e.message);}finally{$("load").disabled=false;}}
+async function sendMessage(text){text=text.trim();if(!text||busy)return;if(!engine){bubble("bot","First tap “Load offline AI”. The model must finish downloading before I can reply.");return;}busy=true;$("send").disabled=true;data.messages.push({role:"user",content:text});bubble("user",text);persist();const system=`${data.persona}\nYour character name is ${data.name}. Use the saved conversation as context. Be natural, warm and responsive.`;
+const history=data.messages.slice(-12).map(m=>({role:m.role,content:m.content}));
+try{$("avatar").classList.add("talking");setState("Thinking…");const r=await engine.chat.completions.create({messages:[{role:"system",content:system},...history],temperature:.85,max_tokens:180});const answer=r.choices?.[0]?.message?.content?.trim()||"I couldn't form a reply. Try again.";data.messages.push({role:"assistant",content:answer});bubble("assistant",answer);persist();speak(answer);setState("Ready",true);}catch(e){bubble("assistant","Sorry, the local model ran into an error: "+e.message);setState("AI error");}finally{$("avatar").classList.remove("talking");busy=false;$("send").disabled=false;}}
+$("load").addEventListener("click",loadAI);
+$("form").addEventListener("submit",e=>{e.preventDefault();const v=$("message").value;$("message").value="";sendMessage(v);});
+$("voice").addEventListener("click",()=>{voiceOn=!voiceOn;$("voice").textContent="Voice: "+(voiceOn?"on":"off");if(!voiceOn&&"speechSynthesis"in window)speechSynthesis.cancel();});
+$("clear").addEventListener("click",()=>{if(confirm("Clear this conversation?")){data.messages=[];render();}});
+$("saveSettings").addEventListener("click",()=>{data.name=$("name").value.trim()||"Mira";data.persona=$("persona").value;persist();alert("Character settings saved on this device.");});
+$("forget").addEventListener("click",()=>{if(confirm("Erase all saved messages and character settings from this browser?")){localStorage.removeItem(KEY);data={messages:[],name:"Mira",persona:$("persona").value};render();}});
+$("diagnostics").textContent="WebGPU: "+(navigator.gpu?"available in this browser":"not detected")+". Speech synthesis: "+("speechSynthesis"in window?"available":"not available")+".";
+if(data.messages.length===0)data.messages.push({role:"assistant",content:"Hi! I'm Mira. Once you load the offline AI model, we can chat and create our own roleplay stories. What kind of scene should we start with?"});
+render();
+</script>
+</body></html>
