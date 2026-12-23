@@ -38,3 +38,21 @@ Set a request limit / budget alert on the Google API project. The service also c
 After deploying, copy the HTTPS `/speak` URL and the access token into Mira's **Tavi voice connection** fields. Do not put the Gemini API key in the app.
 
 The Gemini API subscription and Google AI Pro subscription are separate: API billing/quota rules apply to speech requests. Check current pricing and quota before enabling paid usage.
+
+
+## Mira website / PWA
+
+The root `index.html` is now the main web prototype. It can be installed from a compatible Android browser as a Progressive Web App (PWA), so normal UI revisions can be deployed without rebuilding an APK.
+
+Current web prototype:
+- Responsive mobile-first Mira interface and stylised temporary avatar
+- Local browser chat history and character/personality settings
+- Optional browser speech synthesis
+- Optional local model inference through WebLLM/WebGPU (model download is large and device/browser support varies)
+- PWA manifest, install prompt, and a basic offline app shell
+
+Important:
+- This repository is private, but the website is **not deployed yet**. A private GitHub repository does not automatically make a deployed website private.
+- We will choose hosting with access protection before publishing a live URL, rather than accidentally exposing Mira publicly.
+- The PWA shell can open offline after it has been cached, but loading the AI model and any online voice service still requires network access.
+- The existing Android project is retained as a fallback; routine web UI changes will not require an APK rebuild.
