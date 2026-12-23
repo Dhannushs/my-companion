@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8cc8f4"><title>Mouse on a Cheese Wheel</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9ed5f7;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #27405b99}
+.top{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{background:#18344bbd;border:1px solid #ffffff45;border-radius:14px;padding:8px 12px;backdrop-filter:blur(8px);font-weight:800;font-size:13px;letter-spacing:.04em}
+#balanceWrap{width:min(38vw,210px)}#balanceBar{height:8px;background:#172d42;border-radius:10px;margin-top:6px;overflow:hidden}#balanceFill{height:100%;width:50%;background:linear-gradient(90deg,#ff6868,#f9e46a,#6df0a4);border-radius:10px}
+#centerMsg{position:absolute;top:17%;left:50%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:clamp(22px,5vw,38px);white-space:nowrap;letter-spacing:.02em}
+#subMsg{font-size:13px;font-weight:600;margin-top:5px}
+#controls{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:auto}
+.cluster{display:flex;gap:10px;align-items:center}
+.ctrl{width:clamp(58px,15vw,82px);height:clamp(58px,15vw,82px);border-radius:50%;border:1px solid #ffffff90;background:#17384fc9;color:#fff;font-size:27px;font-weight:900;box-shadow:0 5px 0 #10263899,0 8px 20px #16364b55;touch-action:none;user-select:none}
+.ctrl:active,.ctrl.down{transform:translateY(4px);box-shadow:0 1px 0 #10263899;background:#24617c}
+#jump{width:clamp(72px,18vw,98px);height:clamp(72px,18vw,98px);background:#f2a92bde;color:#36230b;font-size:15px;border-radius:28px}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#173b5544,#173b55aa);padding:20px}
+.panel{width:min(440px,94vw);padding:26px 24px;border-radius:24px;background:#f7f1df;color:#26333a;text-align:center;box-shadow:0 20px 70px #14314866;border:4px solid #fff}
+.panel h1{font-size:clamp(26px,7vw,38px);line-height:1.05;margin:0 0 10px}.panel p{line-height:1.5;margin:8px 0 18px;color:#52616a}
+#start{border:0;border-radius:14px;padding:14px 28px;background:#edaa32;color:#2b210e;font-size:17px;font-weight:900;box-shadow:0 4px 0 #bd7915}
+.small{font-size:11px;color:#71808a;margin-top:14px}
+@media(orientation:portrait){#centerMsg{top:14%}#controls{padding:0 12px}.top{top:max(8px,env(safe-area-inset-top))}.pill{font-size:11px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div class="pill">DISTANCE <span id="distance">0</span> m</div>
+  <div class="pill" id="balanceWrap">BALANCE <span id="balanceText">STEADY</span><div id="balanceBar"><div id="balanceFill"></div></div></div>
+  <div class="pill">BEST <span id="best">0</span> m</div>
+ </div>
+ <div id="centerMsg"><span id="statusText">READY?</span><div id="subMsg">Keep your cheese wheel centred</div></div>
+ <div id="controls">
+  <div class="cluster"><button class="ctrl" id="left" aria-label="Lean left">◀</button><button class="ctrl" id="right" aria-label="Lean right">▶</button></div>
+  <button class="ctrl" id="jump">JUMP</button>
+ </div>
+</div>
+<div id="overlay"><div class="panel"><h1>🐭 Mouse on a<br>Cheese Wheel 🧀</h1><p>Guide a tiny scarf-wearing mouse across floating platforms. Keep the wheel balanced, steer around the gaps and jump at the right moment.</p><p><b>Touch:</b> hold ◀ / ▶ to steer and balance · tap JUMP to hop<br><b>Keyboard:</b> A / D or ← / → · Space to jump</p><button id="start">START RUN</button><div class="small">A little physics platform challenge · best played in landscape</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd2f2);scene.fog=new THREE.Fog(0x9bd2f2,32,115);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe9f8ff,0x8797a8,2.0));
+const sun=new THREE.DirectionalLight(0xfff3d6,2.4);sun.position.set(-7,13,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;scene.add(sun);
+const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const wood=mat(0x9c7048),wood2=mat(0xc2915b),gold=mat(0xf3c94d),hole=mat(0x9d7526),white=mat(0xf4eee2),pink=mat(0xe9a7a2),black=mat(0x201d22),red=mat(0xc9413d);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x8cc4e7));floor.rotation.x=-Math.PI/2;floor.position.y=-8;scene.add(floor);
+const clouds=new THREE.Group();scene.add(clouds);
+for(let i=0;i<34;i++){const g=new THREE.Group();const x=(Math.random()-.5)*70,z=-Math.random()*120-8,y=2+Math.random()*16;for(let j=0;j<4;j++){const m=new THREE.Mesh(new THREE.SphereGeometry(1.3+Math.random()*1.1,12,10),mat(0xffffff));m.position.set((j-1.5)*1.2,Math.random()*.5,Math.random()*.5);g.add(m)}g.position.set(x,y,z);clouds.add(g)}
+function platform(x,z,len,w=5){const g=new THREE.Group();const top=new THREE.Mesh(new THREE.BoxGeometry(w,.48,len),wood);top.castShadow=true;top.receiveShadow=true;g.add(top);const trim=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.12,len+.12),wood2);trim.position.y=-.28;g.add(trim);for(let s of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.28,len),gold);rail.position.set(s*(w/2-.08),.27,0);g.add(rail)}g.position.set(x,0,z);scene.add(g);return {x,z,len,w,mesh:g}}
+const segments=[];let z=-1,x=0;
+for(let i=0;i<36;i++){const len=i<2?12:(i%5===3?7:10);if(i>0)x+=([0,1,2,3,4][i%5]-2)*.65;const w=i%6===4?3.15:(i%4===2?4:5);segments.push(platform(x,z-len/2,len,w));z-=len+(i%4===1?3.8:1.0)}
+// Decorative distant floating islands
+for(let i=0;i<16;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2+Math.random()*4,.35,2+Math.random()*5),wood2);p.position.set((Math.random()-.5)*45,Math.random()*3-1,-i*12-10);p.rotation.y=Math.random()*.5;scene.add(p)}
+// Cheese wheel: cylinder axis X, rolls forward around X
+const wheel=new THREE.Group();scene.add(wheel);
+const cheese=new THREE.Mesh(new THREE.CylinderGeometry(.92,.92,.62,40),gold);cheese.rotation.z=Math.PI/2;cheese.castShadow=true;cheese.receiveShadow=true;wheel.add(cheese);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(.89,.045,8,40),mat(0xffdf73));rim.rotation.y=Math.PI/2;wheel.add(rim);
+for(let i=0;i<10;i++){const a=i*2.4;const h=new THREE.Mesh(new THREE.SphereGeometry(.13+Math.random()*.08,12,8),hole);h.scale.set(.55,1,1);h.position.set((Math.random()-.5)*.55,Math.cos(a)*.58,Math.sin(a)*.58);wheel.add(h)}
+// Mouse model built from soft primitives
+const mouse=new THREE.Group();scene.add(mouse);
+function ell(parent,color,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),color);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+ell(mouse,white,[0,1.18,0],[.39,.48,.31]);ell(mouse,white,[0,1.64,-.04],[.34,.31,.29]);
+for(const s of [-1,1]){ell(mouse,pink,[s*.24,1.91,-.05],[.13,.22,.09]);ell(mouse,white,[s*.24,1.91,-.05],[.085,.16,.055]);ell(mouse,black,[s*.13,1.69,.215],[.045,.06,.035]);}
+ell(mouse,pink,[0,1.56,.25],[.09,.065,.07]);ell(mouse,black,[0,1.59,.30],[.045,.035,.035]);
+const scarf=new THREE.Mesh(new THREE.TorusGeometry(.29,.075,10,24),red);scarf.position.set(0,1.42,-.02);scarf.rotation.x=Math.PI/2;mouse.add(scarf);
+const tail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,.9,-.22),new THREE.Vector3(.1,.7,-.48),new THREE.Vector3(.28,.76,-.58)]),16,.035,8,false),pink);mouse.add(tail);
+const feet=[];for(const s of [-1,1])feet.push(ell(mouse,white,[s*.19,.83,.05],[.12,.09,.19]));
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.05,24),new THREE.MeshBasicMaterial({color:0x29485a,transparent:true,opacity:.2}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;scene.add(shadow);
+let running=false,dead=false,dist=0,balance=0,velX=0,velZ=0,vy=0,grounded=true,jumpQueued=false,steer=0,last=0,best=Number(localStorage.getItem('cheeseBest')||0);
+document.querySelector('#best').textContent=best;
+const $=id=>document.getElementById(id);
+const keys={left:false,right:false};
+function bindHold(id,key){const b=$(id);const on=e=>{e.preventDefault();keys[key]=true;b.classList.add('down')},off=e=>{keys[key]=false;b.classList.remove('down')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))}
+bindHold('left','left');bindHold('right','right');
+$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jumpQueued=true;$('jump').classList.add('down')});['pointerup','pointercancel','pointerleave'].forEach(e=>$('jump').addEventListener(e,()=> $('jump').classList.remove('down')));
+addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='Space')jumpQueued=true});addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false});
+function reset(){dist=0;balance=0;velX=0;velZ=0;vy=0;grounded=true;jumpQueued=false;dead=false;wheel.position.set(0,1.0,0);wheel.rotation.set(0,0,0);mouse.position.set(0,0,0);shadow.position.set(0,.025,0);$('distance').textContent='0';$('balanceFill').style.width='50%';$('balanceText').textContent='STEADY';$('statusText').textContent='GO!';$('subMsg').textContent='Find your rhythm';}
+function start(){reset();running=true;$('overlay').style.display='none';last=performance.now()}
+$('start').onclick=start;
+function end(){running=false;dead=true;const score=Math.floor(dist);if(score>best){best=score;localStorage.setItem('cheeseBest',best);$('best').textContent=best}$('statusText').textContent='SPLAT!';$('subMsg').textContent='You travelled '+score+' metres';$('overlay').style.display='flex';document.querySelector('.panel').innerHTML='<h1>🐭 Oh, cheese!</h1><p>You made it <b>'+score+' metres</b> before taking a tumble.</p><p>Best run: <b>'+best+' m</b><br>Try leaning gently and jumping over the broken bridges.</p><button id="start">TRY AGAIN</button><div class="small">Touch ◀ / ▶ to steer · JUMP to hop</div>';$('start').onclick=start}
+function activeSegment(zv){for(const s of segments){if(zv<=s.z+s.len/2 && zv>=s.z-s.len/2)return s}return null}
+function update(dt){if(!running)return;const input=(keys.right?1:0)-(keys.left?1:0);steer=THREE.MathUtils.damp(steer,input,8,dt);velX+=steer*7.4*dt;velX*=Math.pow(.12,dt);wheel.position.x+=velX*dt;
+velZ=-5.8;wheel.position.z+=velZ*dt;dist=-wheel.position.z;
+balance=THREE.MathUtils.clamp(balance+steer*dt*1.65,-1,1);balance*=Math.pow(.22,dt);
+if(jumpQueued&&grounded){vy=6.2;grounded=false}jumpQueued=false;vy-=13.5*dt;wheel.position.y+=vy*dt;
+const seg=activeSegment(wheel.position.z);
+if(seg){const onX=Math.abs(wheel.position.x-seg.x)<seg.w/2-.65;const onZ=wheel.position.z<seg.z+seg.len/2-.25&&wheel.position.z>seg.z-seg.len/2+.25;if(onX&&onZ&&wheel.position.y<=1.0&&vy<0){wheel.position.y=1;vy=0;grounded=true}else if(!onX||!onZ){if(wheel.position.y<-.1)end()}}
+else if(wheel.position.y<-.1)end();
+if(Math.abs(balance)>.94||Math.abs(wheel.position.x)>13||wheel.position.y<-3)end();
+wheel.rotation.x+=-velZ*dt/0.92;wheel.rotation.z=THREE.MathUtils.damp(wheel.rotation.z,-balance*.28,5,dt);mouse.rotation.z=THREE.MathUtils.damp(mouse.rotation.z,-balance*.32,5,dt);mouse.position.set(wheel.position.x,wheel.position.y-.92,wheel.position.z);shadow.position.set(wheel.position.x,.025,wheel.position.z);shadow.scale.setScalar(THREE.MathUtils.clamp(1-(wheel.position.y-1)*.15,.5,1));
+$('distance').textContent=Math.floor(dist);$('balanceFill').style.width=((balance+1)*50)+'%';$('balanceText').textContent=Math.abs(balance)>.7?'DANGER':Math.abs(balance)>.38?'WOBBLY':'STEADY';
+const target=new THREE.Vector3(wheel.position.x*.55,4.0,wheel.position.z+8.5);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(wheel.position.x,1.1,wheel.position.z-5.5);
+if(dist>segments[segments.length-1].z*-1-25){end()}
+}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000||0,.035);last=t;if(running)update(dt);renderer.render(scene,camera)}
+camera.position.set(0,4,9);camera.lookAt(0,1,-5);requestAnimationFrame(frame);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
+</script>
+</body></html>
